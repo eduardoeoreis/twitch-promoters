@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bot Twitch Promoters</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="glass-panel">
+            <div class="logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2H3v16h5v4l4-4h5l4-4V2zM11 11V7M16 11V7"/></svg>
+                <h1>Twitch Promoter Bot</h1>
+            </div>
+            <p class="subtitle">Selecione um jogo/categoria, defina o range de views e exporte contatos para o Google Sheets.</p>
+        </header>
+
+        <!-- Seletor de Jogos -->
+        <section class="game-selector glass-panel">
+            <label class="section-label">Categoria / Jogo</label>
+            <div class="game-grid" id="game-grid">
+                <button class="game-chip active" data-game="Counter-Strike">CS:GO / CS2</button>
+                <button class="game-chip" data-game="Just Chatting">Just Chatting</button>
+                <button class="game-chip" data-game="Slots &amp; Casino">Virtual Casino</button>
+                <button class="game-chip" data-game="VALORANT">Valorant</button>
+                <button class="game-chip" data-game="Minecraft">Minecraft</button>
+                <button class="game-chip" data-game="Dota 2">DOTA 2</button>
+                <button class="game-chip" data-game="IRL">IRL</button>
+                <button class="game-chip" data-game="Grand Theft Auto V">GTA 5</button>
+                <button class="game-chip" data-game="League of Legends">League of Legends</button>
+                <button class="game-chip" data-game="PUBG: BATTLEGROUNDS">PUBG</button>
+                <button class="game-chip" data-game="Fortnite">Fortnite</button>
+                <button class="game-chip" data-game="Apex Legends">Apex Legends</button>
+                <button class="game-chip" data-game="EA Sports FC 25">EA FC 26</button>
+                <button class="game-chip" data-game="Call of Duty: Warzone">Warzone</button>
+                <button class="game-chip" data-game="Overwatch 2">Overwatch</button>
+                <button class="game-chip" data-game="Tom Clancy's Rainbow Six Siege">Rainbow Six</button>
+            </div>
+        </section>
+
+        <!-- Controles -->
+        <section class="controls glass-panel">
+            <div class="controls-row">
+                <div class="controls-inputs">
+                    <div class="input-group">
+                        <label for="min-views">Mínimo de Views</label>
+                        <input type="number" id="min-views" value="80" min="0">
+                    </div>
+                    <div class="input-separator">—</div>
+                    <div class="input-group">
+                        <label for="max-views">Máximo de Views</label>
+                        <input type="number" id="max-views" value="100" min="1">
+                    </div>
+                </div>
+
+                <div class="time-selector-group">
+                    <div class="input-group">
+                        <label for="chat-duration">⏱ Tempo de Análise (min)</label>
+                        <input type="number" id="chat-duration" value="2" min="1" max="30" placeholder="ex: 2">
+                    </div>
+                </div>
+            </div>
+
+            <div class="controls-buttons">
+                <button id="start-btn" class="primary-btn">
+                    <span class="btn-icon">▶</span>
+                    <span class="btn-text">Start Bot</span>
+                    <span class="spinner hidden"></span>
+                </button>
+                <button id="analyze-btn" class="audit-btn" disabled>
+                    <span class="btn-icon">🕵️</span>
+                    <span class="analyze-btn-text">Auditar Canais</span>
+                    <span class="spinner analyze-spinner hidden"></span>
+                </button>
+                <button id="stop-analyze-btn" class="stop-btn hidden">
+                    <span class="btn-icon">⏹</span>
+                    <span class="stop-btn-text">Parar Auditoria</span>
+                </button>
+                <button id="clear-btn" class="danger-btn" title="Apaga todos os dados da planilha do Google Sheets">
+                    <span class="btn-icon">🗑</span>
+                    <span class="clear-btn-text">Limpar Planilha</span>
+                    <span class="clear-spinner hidden"></span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Dashboard (Resultados) -->
+        <section class="dashboard">
+            <div class="dashboard-header">
+                <div class="dashboard-header-left">
+                    <h2>Resultados da Busca</h2>
+                    <span id="selected-game-tag" class="game-tag">🔫 CS:GO / CS2</span>
+                </div>
+                <span id="results-count" class="badge">0 encontrados</span>
+            </div>
+
+            <div class="results-container glass-panel">
+                <div id="loading-state" class="state-message hidden">
+                    <div class="bouncing-loader">
+                        <div></div><div></div><div></div>
+                    </div>
+                    <p>O bot está varrendo a Twitch... aguarde.</p>
+                </div>
+
+                <div id="empty-state" class="state-message">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    <p>Selecione um jogo e aperte "Start Bot" para começar.</p>
+                </div>
+
+                <div id="no-results-state" class="state-message hidden">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.5"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                    <p>Não há streamers com essas views nesse jogo no momento.</p>
+                </div>
+
+                <div class="table-wrapper">
+                    <table id="results-table" class="hidden">
+                        <thead>
+                            <tr>
+                                <th>Streamer</th>
+                                <th>Views</th>
+                                <th>Contato</th>
+                                <th>Chat</th>
+                                <th>Histórico</th>
+                                <th>⭐ Nota Final</th>
+                                <th>Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="footer-note">
+                <p>💡 Resultados salvos no <a href="https://docs.google.com/spreadsheets/d/10aI8qGSuskavbF7kQ-Inn1Q9-JEufMOceLAyE5VAq98" target="_blank">Google Sheets</a>.</p>
+            </div>
+        </section>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
